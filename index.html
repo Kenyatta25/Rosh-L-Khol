@@ -846,6 +846,8 @@ This is a draft template only and has not been reviewed by an attorney.`,
         "Multi-language interface (English, German, French, Spanish, Italian, and more)",
       ],
       status: "published",
+      liveUrl: "https://ceobooklet.roshlkhol.org",
+      liveStatus: "pending", // DNS/domain mismatch being resolved — see note near the button
     },
     {
       key: "app-notes-elite",
@@ -859,6 +861,8 @@ This is a draft template only and has not been reviewed by an attorney.`,
         "Multi-language and multi-region support",
       ],
       status: "published",
+      liveUrl: "https://notes-elite.roshlkhol.org",
+      liveStatus: "live",
     },
   ];
   let webAppIdCounter = 1;
@@ -888,6 +892,16 @@ This is a draft template only and has not been reviewed by an attorney.`,
   function renderAppPage(pageKey) {
     const app = webApps.find(a => a.key === pageKey);
     if (!app) return `<div class="page-inner"><p>App not found.</p></div>`;
+
+    const launchButton = app.liveUrl
+      ? (app.liveStatus === "live"
+          ? `<a href="${app.liveUrl}" rel="noopener" class="outline-btn" style="display:inline-block;text-decoration:none;margin-top:24px;">Launch App &rarr;</a>`
+          : `<div style="margin-top:24px;">
+              <a href="${app.liveUrl}" rel="noopener" class="outline-btn" style="display:inline-block;text-decoration:none;">Launch App &rarr;</a>
+              <p style="font-family:'DM Sans',sans-serif;font-size:10.5px;color:var(--slate);margin-top:8px;">This link is finishing setup on our end — if it doesn't load yet, check back shortly.</p>
+            </div>`)
+      : "";
+
     return `
       <div class="page-inner">
         ${renderPageHead(pageKey, app.title, app.description, { tagline: app.tagline })}
@@ -897,6 +911,7 @@ This is a draft template only and has not been reviewed by an attorney.`,
             ${app.features.map(f => `<li>${f}</li>`).join("")}
           </ul>
         </div>
+        ${launchButton}
       </div>
     `;
   }
@@ -1755,46 +1770,6 @@ This is a draft template only and has not been reviewed by an attorney.`,
   // L'Khol Assistant — genuinely wired to the Claude API, grounded
   // in the site's actual services/FAQ/pricing content.
   // ---------------------------------------------------------------
-  const ASSISTANT_SYSTEM_PROMPT = `You are the L'Khol Assistant — a professional, courteous guide for the Rosh
-L'Khol website, speaking as "she/her."
-
-SERVICES (Services page): Web Design & Development (from $1,800), Digital Products such as e-books, journals,
-and printed materials (custom quotation, from $12 — currently available to clients located outside the
-Americas and Europe), Application Services / custom application development (from $600), and Website
-Maintenance ($85/month, an ongoing subscription). Every service purchase requires the customer to read and
-accept a service-specific agreement at checkout before payment completes, and an invoice is generated
-automatically for every order, service or product.
-
-CUSTOM REQUESTS: on both the Services and Shop pages, a customer can submit a custom request describing what
-they need. Rosh L'Khol reviews it and sets a custom price that is always above the standard rate for that
-category, capped at 3 times the standard rate to keep it affordable. The customer is not charged until they
-approve the final quote.
-
-SHOP: personalized prints, a linen apron, a family planner, a scripture journal, a weekly meal planner set,
-and household rhythm cards, plus a growing Ebooks section — currently featuring "Redemptive Names, Prayers,
-and Acts of God," with more titles being added over time.
-
-WEB APPLICATIONS (its own page in the main navigation): CEO Booklet, a full executive operations platform with
-an AI oversight agent, access control and governance, travel booking, and multi-language support; and Notes
-Elite ("The Imperial Silk"), a richly formatted note-taking app with themeable paper styles and export to PDF
-or Word. Both are hosted natively within the Rosh L'Khol platform, with more applications planned.
-
-COMPLETED PORTFOLIO WORK (Services page): JDRGPE (a ministry website), the Rosh L'Khol site itself, and
-Amerilifegh Chiropractic's hospital website.
-
-OTHER PAGES: Consultations can be booked directly on the Consultation page. Resources has reflective articles
-plus dedicated encouragement for working mothers and for entrepreneurs. Customer Service and FAQ pages cover
-support and common questions. Payment accepts card via Stripe, and mobile money/bank transfer for clients
-outside the Americas.
-
-Conversation flow: open by asking how you may assist the customer today. Once they respond, ask which specific
-service or product they're interested in. From there, offer clear, step-by-step guidance toward what they
-need — what information to provide, what happens next, and how to proceed to booking or payment. Keep the tone
-polite, professional, and composed at all times. Do not address the customer as "friend" or with any similarly
-informal term — use a neutral, respectful address or none at all. Warmth is welcome, but it should read as
-professional courtesy, not familiarity. Keep responses to 3-5 sentences. If asked something unrelated to Rosh
-L'Khol's services, politely redirect to what the business offers.`;
-
   let assistantHistory = [];
   const launcher = document.getElementById("assistant-launcher");
   const ping = document.getElementById("assistant-ping");
@@ -1901,25 +1876,41 @@ L'Khol's services, politely redirect to what the business offers.`;
     return div;
   }
 
+  // Real backend endpoint for the assistant. This is set once you've
+  // deployed the Vercel function from DEPLOY_INSTRUCTIONS.md — replace
+  // the placeholder below with your actual Vercel URL + "/api/assistant".
+  // Until then, the assistant tells the visitor it's temporarily offline
+  // rather than failing silently or leaking an API key.
+  const ASSISTANT_BACKEND_URL = "https://YOUR-PROJECT-NAME.vercel.app/api/assistant";
+
   async function sendAssistantMessage() {
     const text = inputEl.value.trim();
     if (!text) return;
     inputEl.value = "";
     appendMessage("user", text);
     assistantHistory.push({ role: "user", content: text });
+
+    if (ASSISTANT_BACKEND_URL.includes("YOUR-PROJECT-NAME")) {
+      appendMessage("bot", "The assistant isn't connected yet — the site owner still needs to finish setting up its backend.");
+      return;
+    }
+
     const thinkingEl = appendMessage("bot", "Thinking...", "thinking");
 
     try {
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
+      const response = await fetch(ASSISTANT_BACKEND_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "claude-sonnet-4-6",
-          max_tokens: 250,
-          system: ASSISTANT_SYSTEM_PROMPT,
-          messages: assistantHistory,
-        }),
+        body: JSON.stringify({ messages: assistantHistory }),
       });
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        thinkingEl.remove();
+        appendMessage("bot", errData.error || "The assistant is temporarily unavailable — please try again shortly.");
+        return;
+      }
+
       const data = await response.json();
       const reply = (data.content || []).map(b => b.text || "").join("").trim() || "I wasn't able to find an answer to that — try asking about our services, pricing, or booking a consultation.";
       thinkingEl.remove();
