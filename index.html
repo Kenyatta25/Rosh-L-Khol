@@ -141,7 +141,19 @@
     min-height: 560px; display: flex; flex-direction: column; align-items: center; justify-content: center;
     text-align: center; padding: 90px 32px;
     background: var(--cream);
+    /* Hero background image slot — once generated, replace the line below with:
+       background: url('your-hero-image.jpg') center/cover, var(--cream);
+       Keep the ::before overlay rule below — it guarantees text stays readable
+       regardless of what's in the photo behind it. */
+    position: relative;
   }
+  .home-hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(247,244,236,0.55), rgba(247,244,236,0.85));
+    pointer-events: none;
+  }
+  .home-hero > * { position: relative; z-index: 1; }
 
   .home-eyebrow { font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--slate); margin-bottom: 26px; }
 
@@ -154,6 +166,10 @@
     color: var(--cream); font-family: 'DM Sans', sans-serif; font-size: 11px;
     letter-spacing: 2.5px; text-transform: uppercase; cursor: pointer;
     box-shadow: var(--shadow-silky);
+    /* Button texture slot — once generated, replace the background line above with:
+       background: url('your-button-texture.jpg') center/cover, var(--espresso);
+       The dark espresso base stays as a fallback if the image is slow to load. */
+    background-size: cover;
     transition: transform 0.5s cubic-bezier(0.16,1,0.3,1), box-shadow 0.5s cubic-bezier(0.16,1,0.3,1);
   }
   .home-cta:hover { transform: translateY(-2px); box-shadow: 0 50px 100px -40px rgba(34,30,26,0.4); }
@@ -404,6 +420,16 @@
     padding: 28px 30px;
   }
 
+  /* Service section texture slot — "Modern Atelier" desk/texture image.
+     Once generated, replace the background line below with:
+       background: url('your-service-texture.jpg') center/cover;
+     Kept at a fixed height so it reads as a banner, not a full photo block. */
+  .service-texture-banner {
+    height: 160px;
+    background: linear-gradient(150deg, rgba(184,150,90,0.14), rgba(227,225,220,0.5));
+    border: 1px solid rgba(227,225,220,0.7);
+    margin-bottom: 40px;
+  }
   .header-divider {
     width: 46px; height: 1.5px; background: var(--gold-crisp);
     opacity: 0.55; margin: 18px 0 0;
@@ -589,6 +615,31 @@
     .invoice-doc { position: fixed; top: 0; left: 0; width: 100%; border: none; }
     .invoice-print-btn { display: none; }
   }
+  /* ---------------- Rotating globe (Services page) ---------------- */
+  .globe-wrap { display: flex; flex-direction: column; align-items: center; }
+  .globe-sphere {
+    position: relative; width: 92px; height: 92px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(184,150,90,0.25), rgba(184,150,90,0.05) 70%);
+    border: 1px solid rgba(184,150,90,0.4);
+    perspective: 400px;
+  }
+  .globe-ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 1px solid rgba(184,150,90,0.35);
+    animation: globe-spin 12s linear infinite;
+  }
+  .globe-ring-4 { transform: rotateX(90deg); animation: none; border-color: rgba(184,150,90,0.5); }
+  .globe-equator { position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: rgba(184,150,90,0.5); }
+  @keyframes globe-spin {
+    from { transform: rotateY(0deg); }
+    to { transform: rotateY(360deg); }
+  }
+  .globe-ring-2 { animation-delay: -4s; }
+  .globe-ring-3 { animation-delay: -8s; }
+  .globe-caption { font-family: 'DM Sans', sans-serif; font-size: 11px; color: var(--slate); margin-top: 14px; text-align: center; max-width: 320px; }
+  @media (prefers-reduced-motion: reduce) {
+    .globe-ring { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -607,6 +658,10 @@
 <div id="page-root"></div>
 
 <div class="footer-faq">
+  <button data-page="about">About</button>
+  <span style="width:1px;background:var(--platinum);margin:0 20px;"></span>
+  <button data-page="portfolio">Portfolio</button>
+  <span style="width:1px;background:var(--platinum);margin:0 20px;"></span>
   <button data-page="faq">Frequently Asked Questions</button>
   <span style="width:1px;background:var(--platinum);margin:0 20px;"></span>
   <button data-page="customer-service">Customer Service</button>
@@ -668,6 +723,9 @@
     journal: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M6 4h11a1 1 0 011 1v15H7a2 2 0 01-2-2V5a1 1 0 011-1z"/><path d="M6 4v15"/></svg>',
     utensils: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M7 3v8M5 3v5a2 2 0 002 2 2 2 0 002-2V3M17 3c-1.5 0-2.5 2-2.5 5s1 5 2.5 5V21"/></svg>',
     cards: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="5" y="7" width="11" height="14" rx="1" transform="rotate(-8 10 14)"/><rect x="8" y="5" width="11" height="14" rx="1"/></svg>',
+    camera: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M4 8h3l2-2h6l2 2h3v11H4V8z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+    bag: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>',
+    textile: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M4 6c2 2 4-2 6 0s4-2 6 0s4-2 4 0v12c-2-2-4 2-6 0s-4 2-6 0s-4 2-4 0V6z"/></svg>',
   };
 
   // Preset gradient/base-color pairs so each product/ebook reads as
@@ -1017,6 +1075,21 @@ This is a draft template only and has not been reviewed by an attorney.`,
     { key: "shop-rhythm-cards", title: "Household Rhythm Cards", price: "$32", description: "A set of 30 cards for structuring daily and weekly household routines — one card per rhythm, designed to be displayed or filed.", icon: "cards" },
   ];
 
+  // "Mom & Cub" — a distinct product line, kept visually and structurally
+  // separate from the general shop collection above, and entirely separate
+  // from Services/Apps pricing. All prices below are placeholders pending
+  // real numbers.
+  const momAndCubProducts = [
+    { key: "mc-photography", title: "Photography Session", price: "Price pending", description: "A guided photography session for mother-and-child portraits.", icon: "camera" },
+    { key: "mc-printing", title: "Printing Services", price: "Price pending", description: "Custom printing for portraits, keepsakes, and personalized pieces.", icon: "frame" },
+    { key: "mc-cards", title: "Mom & Cub Cards", price: "Price pending", description: "A dedicated card set for the Mom & Cub collection.", icon: "cards" },
+    { key: "mc-journals", title: "Mom & Cub Journals", price: "Price pending", description: "A journal designed for reflecting on motherhood, day by day.", icon: "journal" },
+    { key: "mc-handbands", title: "Hand Bands", price: "Price pending", description: "Soft, matching hand bands for mother and child.", icon: "textile" },
+    { key: "mc-bags", title: "Bags", price: "Price pending", description: "Everyday bags designed for the Mom & Cub collection.", icon: "bag" },
+    { key: "mc-blankets", title: "Blankets", price: "Price pending", description: "Soft blankets designed for comfort and keepsake quality.", icon: "textile" },
+    { key: "mc-shawls", title: "Shawls", price: "Price pending", description: "Lightweight shawls, part of the Mom & Cub collection.", icon: "textile" },
+  ];
+
   const usageTabs = [
     { label: "Browse", body: "Scroll or swipe through the collection above. Each item shows its name and price directly on the card — hover to pause the carousel and look closer." },
     { label: "Select", body: "Tap any product card to open its full detail view, including materials, sizing, and delivery information, before adding it to your order." },
@@ -1087,7 +1160,18 @@ This is a draft template only and has not been reviewed by an attorney.`,
     return `
       <div class="page-inner">
         ${renderPageHead("services", "Services", sectionIntros.services, { tagline: "A comprehensive breakdown." })}
-        <div style="margin-top:56px;">
+        <div class="globe-wrap reveal" style="margin:36px auto 8px;">
+          <div class="globe-sphere">
+            <div class="globe-ring globe-ring-1"></div>
+            <div class="globe-ring globe-ring-2"></div>
+            <div class="globe-ring globe-ring-3"></div>
+            <div class="globe-ring globe-ring-4"></div>
+            <div class="globe-equator"></div>
+          </div>
+          <p class="globe-caption">Serving clients across the Americas, Europe, Africa, and beyond.</p>
+        </div>
+        <div class="service-texture-banner reveal" style="margin-top:24px;"></div>
+        <div style="margin-top:16px;">
           ${services.map(s => `
             <div class="row-wrap reveal clickable-row service-row" data-service="${s.key}">
               <div style="flex:1;">
@@ -1102,11 +1186,16 @@ This is a draft template only and has not been reviewed by an attorney.`,
             </div>
           `).join("")}
         </div>
-        <div class="reveal" style="margin-top:72px;">
-          <p class="eyebrow">Portfolio</p>
-          <h2 class="page-header" style="font-size:26px;">Completed Work</h2>
-        </div>
-        <div style="margin-top:24px;">
+        ${renderRequestSection("services")}
+      </div>
+    `;
+  }
+
+  function renderPortfolio() {
+    return `
+      <div class="page-inner">
+        ${renderPageHead("portfolio", "Portfolio", "A record of completed web, application, and ministry projects — see each one's status and, where available, a link to the live site.", { tagline: "Completed work." })}
+        <div style="margin-top:40px;">
           ${portfolio.map(p => `
             <div class="row-wrap reveal">
               <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;">
@@ -1123,7 +1212,42 @@ This is a draft template only and has not been reviewed by an attorney.`,
             </div>
           `).join("")}
         </div>
-        ${renderRequestSection("services")}
+      </div>
+    `;
+  }
+
+  function renderAbout() {
+    return `
+      <div class="page-inner">
+        ${renderPageHead("about", "About", "Why Rosh L'Khol exists, and who it's built for.", { tagline: "Composed. Considered. Built to last." })}
+        <div class="reveal" style="margin-top:32px;max-width:640px;">
+          <p style="font-family:'DM Sans',sans-serif;font-weight:300;font-size:14px;line-height:1.8;color:var(--slate);">
+            Rosh L'Khol — Hebrew for "head of all" — began as a simple conviction: that the same excellence a
+            woman brings to leading her home, she deserves in the tools that support her work. Rooted in the
+            wisdom of Proverbs 31, the platform was built for two audiences who are more connected than they're
+            usually treated as — the working mother balancing a household and a career, and the entrepreneur
+            building something of her own from nothing.
+          </p>
+          <p style="font-family:'DM Sans',sans-serif;font-weight:300;font-size:14px;line-height:1.8;color:var(--slate);margin-top:16px;">
+            The motivation was never to be the loudest studio in the room. It was to build things — websites,
+            applications, digital products — with the same care, restraint, and attention a person would want
+            in anything that carries their name. That's why every engagement starts with a real conversation,
+            not a template, and why pricing is set to be fair rather than to maximize what the market will bear.
+          </p>
+        </div>
+
+        <div class="reveal" style="margin-top:56px;">
+          <p class="eyebrow" style="margin-bottom:12px;">Contact</p>
+          ${csChannels.map(c => `
+            <div class="cs-channel">
+              <h3>${c.title}</h3>
+              <p>${c.detail}</p>
+            </div>
+          `).join("")}
+          <p style="font-family:'DM Sans',sans-serif;font-size:12px;color:var(--slate);margin-top:16px;">
+            For a full contact form, visit the <button data-page="customer-service" style="background:none;border:none;padding:0;color:var(--gold-crisp);text-decoration:underline;cursor:pointer;font:inherit;">Customer Service</button> page.
+          </p>
+        </div>
       </div>
     `;
   }
@@ -1230,6 +1354,11 @@ This is a draft template only and has not been reviewed by an attorney.`,
       <div class="page-inner narrow">
         ${renderPageHead("shop", "Shop", sectionIntros.shop, { tagline: "Made for the household you lead." })}
 
+        <div class="reveal" style="display:flex;align-items:center;gap:10px;margin:36px 0 20px;">
+          <span class="hairline"></span>
+          <span class="eyebrow" style="margin:0;">General Collection</span>
+          <span class="hairline"></span>
+        </div>
         <div class="carousel-wrap reveal">
           <div class="carousel-track">
             ${[...shopProducts, ...shopProducts].map(p => `
@@ -1266,6 +1395,28 @@ This is a draft template only and has not been reviewed by an attorney.`,
             `).join("")}
           </div>
           <p style="font-family:'DM Sans',sans-serif;font-size:11px;color:var(--slate);margin-top:16px;">Five ebooks are on their way — covers and pricing will appear here as each one is added.</p>
+        </div>
+
+        <div class="reveal" style="margin-top:64px;padding-top:40px;border-top:1.5px solid var(--platinum);">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <span class="hairline" style="background:var(--gold-crisp);"></span>
+            <span class="eyebrow" style="margin:0;">Mom &amp; Cub Collection</span>
+            <span class="hairline" style="background:var(--gold-crisp);"></span>
+          </div>
+          <p style="font-family:'DM Sans',sans-serif;font-weight:300;font-size:12.5px;color:var(--slate);text-align:center;margin:0 0 24px;">
+            A dedicated line for mother and child — separate from the general collection and priced on its own.
+          </p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));gap:18px;">
+            ${momAndCubProducts.map((p, i) => `
+              <div data-service="${p.key}" style="text-align:center;">
+                <div style="aspect-ratio:1/1;background:linear-gradient(${150 + i * 15}deg, ${mockPalettes[i % mockPalettes.length][0]}, ${mockPalettes[i % mockPalettes.length][1]});border:1px solid var(--platinum);display:flex;align-items:center;justify-content:center;margin-bottom:10px;color:var(--gold-crisp);">
+                  ${mockIcons[p.icon]}
+                </div>
+                <p style="font-family:'Bodoni Moda',serif;font-size:13px;color:var(--espresso);margin:0;">${p.title}</p>
+                <p style="font-family:'DM Sans',sans-serif;font-size:11px;color:var(--slate);margin:2px 0 0;font-style:italic;">${p.price}</p>
+              </div>
+            `).join("")}
+          </div>
         </div>
 
         <div class="reveal" style="margin-top:56px;">
@@ -1701,6 +1852,8 @@ This is a draft template only and has not been reviewed by an attorney.`,
     else if (page === "resources") html = renderResources();
     else if (page === "shop") html = renderShop();
     else if (page === "customer-service") html = renderCustomerService();
+    else if (page === "portfolio") html = renderPortfolio();
+    else if (page === "about") html = renderAbout();
     else if (page === "web-applications") html = renderWebApplications();
     else if (webApps.some(a => a.key === page)) html = renderAppPage(page);
 
@@ -1881,7 +2034,7 @@ This is a draft template only and has not been reviewed by an attorney.`,
   // the placeholder below with your actual Vercel URL + "/api/assistant".
   // Until then, the assistant tells the visitor it's temporarily offline
   // rather than failing silently or leaking an API key.
-  const ASSISTANT_BACKEND_URL = "https://YOUR-PROJECT-NAME.vercel.app/api/assistant";
+  const ASSISTANT_BACKEND_URL = "https://rosh-lkhol-assistant-backend.vercel.app/api/assistant";
 
   async function sendAssistantMessage() {
     const text = inputEl.value.trim();
