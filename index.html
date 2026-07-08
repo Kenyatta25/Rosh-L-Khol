@@ -865,10 +865,10 @@ This is a draft template only and has not been reviewed by an attorney.`,
   let invoiceCounter = 1001;
 
   const services = [
-    { key: "web-design", title: "Web Design &amp; Development", detail: "Custom sites and applications — ministry sites, business sites, client portals.", price: "From $1,800", icon: "compass" },
-    { key: "digital-products", title: "Digital Products", detail: "E-books, journals, and printed materials — available to international clients outside the Americas and Europe. Custom quotation.", price: "From $12", icon: "book" },
-    { key: "application-services", title: "Application Services", detail: "Custom application development and digital tools built to your workflow.", price: "From $600", icon: "gear" },
-    { key: "maintenance", title: "Website Maintenance", detail: "Ongoing updates, hosting coordination, and support for an existing site.", price: "$85 / month", icon: "feather" },
+    { key: "web-design", title: "Web Design &amp; Development", detail: "Custom sites and applications — ministry sites, business sites, client portals.", price: "From $1,800", icon: "compass", pricingModel: "range" },
+    { key: "digital-products", title: "Digital Products", detail: "E-books, journals, and printed materials — available to international clients outside the Americas and Europe. Custom quotation.", price: "From $12", icon: "book", pricingModel: "range" },
+    { key: "application-services", title: "Application Services", detail: "Custom application development and digital tools built to your workflow.", price: "From $600", icon: "gear", pricingModel: "range" },
+    { key: "maintenance", title: "Website Maintenance", detail: "Ongoing updates, hosting coordination, and support for an existing site.", price: "$85 / month", icon: "feather", pricingModel: "fixed" },
   ];
 
   const portfolio = [
@@ -1236,17 +1236,30 @@ This is a draft template only and has not been reviewed by an attorney.`,
           <p class="globe-caption">Serving clients across the Americas, Europe, Africa, and beyond.</p>
         </div>
         <div class="service-texture-banner reveal" style="margin-top:24px;"></div>
-        <div style="margin-top:16px;">
+
+        <div class="reveal" style="max-width:560px;margin:32px auto 0;padding:18px 20px;background:rgba(184,150,90,0.05);border-left:2px solid var(--gold-crisp);">
+          <p style="font-family:'DM Sans',sans-serif;font-weight:300;font-size:12.5px;line-height:1.7;color:var(--espresso);margin:0;">
+            <strong>How pricing works here:</strong> "From" prices are starting estimates, not final costs — the
+            exact price depends on scope, and you'll see it before anything is charged. Only Website Maintenance
+            is a fixed monthly rate you can pay directly; everything else routes to a quote request first.
+          </p>
+        </div>
+
+        <div style="margin-top:32px;">
           ${services.map(s => `
-            <div class="row-wrap reveal clickable-row service-row" data-service="${s.key}">
+            <div class="row-wrap reveal clickable-row service-row" data-service="${s.key}" data-pricing-model="${s.pricingModel}">
               <div style="flex:1;">
                 <div class="insight-icon" style="margin-bottom:8px;">${insightIcons[s.icon]}</div>
                 <h3 class="row-title">${s.title}</h3>
                 <p class="row-detail">${s.detail}</p>
+                ${s.pricingModel === "range" ? `<p style="font-family:'DM Sans',sans-serif;font-size:10.5px;color:var(--gold-crisp);margin-top:6px;">Final price depends on scope — request a quote for an exact number.</p>` : ""}
               </div>
               <div style="text-align:right;flex-shrink:0;">
                 <div style="font-family:'DM Sans',sans-serif;font-size:13px;color:var(--espresso);margin-bottom:10px;">${s.price}</div>
-                <button class="outline-btn pay-btn" data-service="${s.key}">Proceed to Payment</button>
+                ${s.pricingModel === "fixed"
+                  ? `<button class="outline-btn pay-btn" data-service="${s.key}">Proceed to Payment</button>`
+                  : `<button class="outline-btn quote-btn" data-service="${s.key}">Request a Quote</button>`
+                }
               </div>
             </div>
           `).join("")}
@@ -1752,6 +1765,20 @@ This is a draft template only and has not been reviewed by an attorney.`,
     `;
   }
 
+  function scrollToQuoteRequest(serviceKey) {
+    const select = document.getElementById("request-type-services");
+    const form = document.getElementById("request-form-services");
+    if (select) select.value = serviceKey;
+    if (form) {
+      form.scrollIntoView({ behavior: "smooth", block: "center" });
+      form.style.transition = "box-shadow 0.4s ease";
+      form.style.boxShadow = "0 0 0 2px var(--gold-crisp)";
+      setTimeout(() => { form.style.boxShadow = ""; }, 1800);
+      const nameInput = document.getElementById("request-name-services");
+      if (nameInput) setTimeout(() => nameInput.focus(), 400);
+    }
+  }
+
   function triggerGlow(el) {
     if (!el) return;
     el.classList.remove("glow-click");
@@ -1949,7 +1976,15 @@ This is a draft template only and has not been reviewed by an attorney.`,
     }
     if (page === "services") {
       document.querySelectorAll(".pay-btn").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); triggerGlow(b.closest(".row-wrap")); openModal(b.dataset.service); }));
-      document.querySelectorAll(".service-row").forEach(row => row.addEventListener("click", () => { triggerGlow(row); openModal(row.dataset.service); }));
+      document.querySelectorAll(".quote-btn").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); scrollToQuoteRequest(b.dataset.service); }));
+      document.querySelectorAll(".service-row").forEach(row => row.addEventListener("click", () => {
+        triggerGlow(row);
+        if (row.dataset.pricingModel === "fixed") {
+          openModal(row.dataset.service);
+        } else {
+          scrollToQuoteRequest(row.dataset.service);
+        }
+      }));
       bindRequestSection("services");
     }
     if (page === "shop") {
