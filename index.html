@@ -754,10 +754,11 @@
         <div class="carousel-wrap reveal">
           <div class="carousel-track" style="animation-duration:38s;">
             ${[...featuredInsights, ...featuredInsights].map(i => `
-              <div class="insight-card">
+              <div class="insight-card clickable-row" data-page="resources">
                 <div class="insight-icon">${insightIcons[i.icon]}</div>
                 <h4>${i.title}</h4>
                 <p>${i.body}</p>
+                <span style="font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--gold-crisp);">Read More &rarr;</span>
               </div>
             `).join("")}
           </div>
